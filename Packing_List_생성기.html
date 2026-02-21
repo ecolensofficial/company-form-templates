@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packing List Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR FORM */
+        .sidebar {
+            width: 320px;
+            background-color: #ffffff;
+            border-right: 1px solid #ddd;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sidebar-header {
+            background-color: #1a3a52;
+            color: white;
+            padding: 15px;
+            margin: -20px -20px 15px -20px;
+            border-bottom: 2px solid #0d1f2d;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .form-section {
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 4px;
+            background-color: #fafafa;
+        }
+
+        .form-section-title {
+            font-weight: bold;
+            color: #1a3a52;
+            margin-bottom: 10px;
+            font-size: 13px;
+            border-bottom: 1px solid #1a3a52;
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 6px;
+            font-size: 12px;
+            border: 1px solid #bbb;
+            border-radius: 3px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        button {
+            padding: 8px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background-color: #4CAF50;
+            color: white;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+
+        .btn-remove {
+            background-color: #f44336;
+            color: white;
+            padding: 4px 8px;
+            font-size: 11px;
+            width: 100%;
+            margin-top: 3px;
+        }
+
+        .btn-remove:hover {
+            background-color: #da190b;
+        }
+
+        .btn-print {
+            background-color: #1a3a52;
+            color: white;
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .btn-print:hover {
+            background-color: #0d1f2d;
+        }
+
+        /* DOCUMENT PREVIEW */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .document {
+            width: 210mm;
+            height: 297mm;
+            background-color: white;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .doc-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 2px solid #000;
+            padding: 10px;
+        }
+
+        .invoice-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #000;
+            padding: 10px;
+        }
+
+        .invoice-ref {
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            border-bottom: 1px solid #000;
+            padding-bottom: 10px;
+        }
+
+        .ref-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ref-label {
+            font-weight: bold;
+        }
+
+        .shipper-consignee {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border: 1px solid #000;
+            margin-bottom: 15px;
+        }
+
+        .shipper-section,
+        .consignee-section {
+            padding: 10px;
+            border-right: 1px solid #000;
+        }
+
+        .consignee-section {
+            border-right: none;
+        }
+
+        .section-title {
+            font-weight: bold;
+            font-size: 10px;
+            color: #666;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #000;
+            padding-bottom: 3px;
+        }
+
+        .company-info {
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .address-info {
+            margin-bottom: 8px;
+            font-size: 10px;
+            word-wrap: break-word;
+        }
+
+        .tel-info {
+            font-size: 10px;
+        }
+
+        /* TABLE STYLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #000;
+            margin-bottom: 15px;
+        }
+
+        th {
+            border: 1px solid #000;
+            padding: 6px;
+            background-color: #f0f0f0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        td {
+            border: 1px solid #000;
+            padding: 6px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .table-num,
+        .table-qty,
+        .table-nw,
+        .table-gw,
+        .table-cbm {
+            text-align: center;
+        }
+
+        .table-total {
+            font-weight: bold;
+            background-color: #f0f0f0;
+        }
+
+        /* INFO AND VALUE SECTION */
+        .info-value-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .packages-info {
+            border: 1px solid #000;
+            padding: 10px;
+        }
+
+        .packages-info-title {
+            font-weight: bold;
+            font-size: 10px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #000;
+            padding-bottom: 3px;
+        }
+
+        .package-item {
+            font-size: 10px;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .invoice-value {
+            border: 1px solid #000;
+            padding: 10px;
+        }
+
+        .invoice-value-title {
+            font-weight: bold;
+            font-size: 10px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #000;
+            padding-bottom: 3px;
+        }
+
+        .value-item {
+            font-size: 10px;
+            margin-bottom: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        .value-label {
+            font-weight: bold;
+        }
+
+        .value-content {
+            text-align: right;
+        }
+
+        .total-amount {
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            border-top: 2px solid #000;
+            margin-top: 10px;
+        }
+
+        .stamp {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            opacity: 0.8;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background-color: white;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                padding: 0;
+                background-color: white;
+            }
+
+            .document {
+                width: 210mm;
+                height: 297mm;
+                box-shadow: none;
+                padding: 20px;
+                margin: 0;
+            }
+
+            @page {
+                margin: 0;
+                size: A4;
+            }
+        }
+
+        /* SCROLLBAR STYLING */
+        .sidebar::-webkit-scrollbar,
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track,
+        .main-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .main-content::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover,
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR FORM -->
+    <div class="sidebar">
+        <div class="sidebar-header">PACKING LIST GENERATOR</div>
+
+        <!-- DOCUMENT INFO -->
+        <div class="form-section">
+            <div class="form-section-title">DOCUMENT INFO</div>
+            <div class="form-group">
+                <label>Invoice No:</label>
+                <input type="text" id="invoiceNo" value="PL-2024-001">
+            </div>
+            <div class="form-group">
+                <label>Date of Exportation:</label>
+                <input type="date" id="exportDate">
+            </div>
+        </div>
+
+        <!-- CONSIGNEE -->
+        <div class="form-section">
+            <div class="form-section-title">CONSIGNEE INFO</div>
+            <div class="form-group">
+                <label>Company Name:</label>
+                <input type="text" id="consigneeCompany" value="">
+            </div>
+            <div class="form-group">
+                <label>Address:</label>
+                <textarea id="consigneeAddress"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Tel:</label>
+                <input type="text" id="consigneeTel" value="">
+            </div>
+        </div>
+
+        <!-- PACKING ITEMS -->
+        <div class="form-section">
+            <div class="form-section-title">PACKING ITEMS</div>
+            <div id="packingItemsContainer"></div>
+            <button class="btn-add" onclick="addPackingItem()">+ Add Item</button>
+        </div>
+
+        <!-- PACKAGE INFO -->
+        <div class="form-section">
+            <div class="form-section-title">PACKAGE INFO</div>
+            <div id="packagesContainer"></div>
+            <button class="btn-add" onclick="addPackage()">+ Add Package</button>
+        </div>
+
+        <!-- PAYMENT INFO -->
+        <div class="form-section">
+            <div class="form-section-title">PAYMENT INFO</div>
+            <div class="form-group">
+                <label>Incoterms:</label>
+                <select id="incoterms">
+                    <option value="FOB">FOB</option>
+                    <option value="CIF">CIF</option>
+                    <option value="CFR">CFR</option>
+                    <option value="EXW">EXW</option>
+                    <option value="DDP">DDP</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>City:</label>
+                <input type="text" id="incotermsCity" value="Incheon">
+            </div>
+            <div class="form-group">
+                <label>Country:</label>
+                <input type="text" id="incotermsCountry" value="South Korea">
+            </div>
+            <div class="form-group">
+                <label>Currency:</label>
+                <select id="currency">
+                    <option value="USD">USD ($)</option>
+                    <option value="KRW">KRW (₩)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="CNY">CNY (¥)</option>
+                    <option value="JPY">JPY (¥)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Total Amount:</label>
+                <input type="number" id="totalAmount" value="10000" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>Cartons No:</label>
+                <input type="text" id="cartonsNo" value="">
+            </div>
+        </div>
+
+        <button class="btn-print" onclick="window.print()">📄 PRINT / PDF</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <div class="document">
+            <!-- TITLE -->
+            <div class="doc-title">PACKING LIST</div>
+
+            <!-- INVOICE REFERENCE -->
+            <div class="invoice-ref">
+                <div class="ref-item">
+                    <span class="ref-label">Invoice No:</span>
+                    <span id="docInvoiceNo">PL-2024-001</span>
+                </div>
+                <div class="ref-item" style="justify-content: flex-end;">
+                    <span class="ref-label" style="margin-right: 10px;">Date of Exportation 日付:</span>
+                    <span id="docExportDate">2024-01-01</span>
+                </div>
+            </div>
+
+            <!-- SHIPPER / CONSIGNEE -->
+            <div class="shipper-consignee">
+                <div class="shipper-section">
+                    <div class="section-title">Shipper/Exporter (complete name and address) 輸出者:</div>
+                    <div class="company-info">JUSHIN ECO SOLUTION Co., LTD.</div>
+                    <div class="address-info">7, Sunam-ro 266beon-gil, Ucheon-myeon, Hoengseong-gun, Gangwon-do, Republic of Korea (Zip code: 25250)</div>
+                    <div class="tel-info">Tel: +82-33-342-2148</div>
+                </div>
+                <div class="consignee-section">
+                    <div class="section-title">Consignee (complete name and address) 荷受人:</div>
+                    <div class="company-info" id="docConsigneeCompany">[Company Name]</div>
+                    <div class="address-info" id="docConsigneeAddress">[Address]</div>
+                    <div class="tel-info" id="docConsigneeTel">Tel: [Tel]</div>
+                </div>
+            </div>
+
+            <!-- PACKING TABLE -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Packing No.<br>品目数</th>
+                        <th>Description of Goods<br>商品の説明</th>
+                        <th>Q'ty<br>数量</th>
+                        <th>N.W(KGS)<br>正味重量</th>
+                        <th>G.W.(KGS)<br>総重量</th>
+                        <th>MEAS.(CBM)<br>容積</th>
+                    </tr>
+                </thead>
+                <tbody id="packingTableBody">
+                </tbody>
+                <tfoot>
+                    <tr class="table-total">
+                        <td colspan="2" style="text-align: center;">TOTAL</td>
+                        <td class="table-qty" id="totalQty">0</td>
+                        <td class="table-nw" id="totalNW">0</td>
+                        <td class="table-gw" id="totalGW">0</td>
+                        <td class="table-cbm" id="totalMeas">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <!-- INFO AND VALUE SECTION -->
+            <div class="info-value-section">
+                <div class="packages-info">
+                    <div class="packages-info-title">&lt; Information of Packages &gt;</div>
+                    <div id="packagesDisplay"></div>
+                    <div class="package-item" style="margin-top: 10px; border-top: 1px solid #000; padding-top: 5px;">
+                        <strong>*MEASUREMENT:</strong> <span id="docTotalMeasurement">0</span> CBM<br>
+                        <strong>*GROSS WEIGHT:</strong> <span id="docTotalGrossWeight">0</span> KGS<br>
+                        <strong>*ORIGIN:</strong> REPUBLIC OF KOREA<br>
+                        <strong>CARTONS NO.</strong> <span id="docCartonsNo"></span>
+                    </div>
+                </div>
+                <div class="invoice-value">
+                    <div class="invoice-value-title">Total invoice Value<br>（請求総額）</div>
+                    <div class="total-amount">
+                        <span id="docCurrency">USD</span> <span id="docTotalAmount">10,000.00</span>
+                    </div>
+                    <div style="margin-top: 15px; text-align: center; font-size: 11px;">
+                        <strong id="docIncoterms">FOB</strong> <span id="docIncotermsLocation">Incheon, South Korea</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STAMP -->
+            <img class="stamp" id="stampImage" src="" alt="Company Stamp">
+        </div>
+    </div>
+
+    <script>
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('exportDate').value = today;
+
+        // Packing items data
+        let packingItems = [];
+        let packageItems = [];
+
+        // Initialize with one empty row
+        addPackingItem();
+        addPackage();
+
+        function addPackingItem() {
+            const id = Date.now();
+            packingItems.push({
+                id: id,
+                packingNo: packingItems.length + 1,
+                description: '',
+                qty: '',
+                nw: '',
+                gw: '',
+                meas: ''
+            });
+            renderPackingItems();
+        }
+
+        function removePackingItem(id) {
+            packingItems = packingItems.filter(item => item.id !== id);
+            packingItems.forEach((item, index) => item.packingNo = index + 1);
+            renderPackingItems();
+        }
+
+        function renderPackingItems() {
+            const container = document.getElementById('packingItemsContainer');
+            container.innerHTML = packingItems.map((item, idx) => `
+                <div style="border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius: 3px; background-color: white;">
+                    <div class="form-group">
+                        <label>Item ${idx + 1} - Description:</label>
+                        <textarea style="height: 50px;" onchange="updatePackingItem(${item.id}, 'description', this.value)">${item.description}</textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group">
+                            <label>Q'ty:</label>
+                            <input type="number" value="${item.qty}" onchange="updatePackingItem(${item.id}, 'qty', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>N.W(KGS):</label>
+                            <input type="number" step="0.01" value="${item.nw}" onchange="updatePackingItem(${item.id}, 'nw', this.value)">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group">
+                            <label>G.W(KGS):</label>
+                            <input type="number" step="0.01" value="${item.gw}" onchange="updatePackingItem(${item.id}, 'gw', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>MEAS(CBM):</label>
+                            <input type="number" step="0.0001" value="${item.meas}" onchange="updatePackingItem(${item.id}, 'meas', this.value)">
+                        </div>
+                    </div>
+                    <button class="btn-remove" onclick="removePackingItem(${item.id})">Remove</button>
+                </div>
+            `).join('');
+            updateDocument();
+        }
+
+        function updatePackingItem(id, field, value) {
+            const item = packingItems.find(item => item.id === id);
+            if (item) {
+                item[field] = value;
+                updateDocument();
+            }
+        }
+
+        function addPackage() {
+            const id = Date.now();
+            packageItems.push({
+                id: id,
+                no: packageItems.length + 1,
+                content: '',
+                length: '',
+                width: '',
+                height: ''
+            });
+            renderPackages();
+        }
+
+        function removePackage(id) {
+            packageItems = packageItems.filter(item => item.id !== id);
+            packageItems.forEach((item, index) => item.no = index + 1);
+            renderPackages();
+        }
+
+        function renderPackages() {
+            const container = document.getElementById('packagesContainer');
+            container.innerHTML = packageItems.map((item, idx) => `
+                <div style="border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius: 3px; background-color: white;">
+                    <div class="form-group">
+                        <label>Package ${idx + 1} - Content:</label>
+                        <input type="text" value="${item.content}" placeholder="e.g., Sample products" onchange="updatePackage(${item.id}, 'content', this.value)">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                        <div class="form-group">
+                            <label>Length (cm):</label>
+                            <input type="number" step="0.01" value="${item.length}" onchange="updatePackage(${item.id}, 'length', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>Width (cm):</label>
+                            <input type="number" step="0.01" value="${item.width}" onchange="updatePackage(${item.id}, 'width', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>Height (cm):</label>
+                            <input type="number" step="0.01" value="${item.height}" onchange="updatePackage(${item.id}, 'height', this.value)">
+                        </div>
+                    </div>
+                    <button class="btn-remove" onclick="removePackage(${item.id})">Remove</button>
+                </div>
+            `).join('');
+            updateDocument();
+        }
+
+        function updatePackage(id, field, value) {
+            const item = packageItems.find(item => item.id === id);
+            if (item) {
+                item[field] = value;
+                updateDocument();
+            }
+        }
+
+        function updateDocument() {
+            // Update basic info
+            document.getElementById('docInvoiceNo').textContent = document.getElementById('invoiceNo').value || 'PL-2024-001';
+            document.getElementById('docExportDate').textContent = document.getElementById('exportDate').value || today;
+
+            // Update consignee
+            document.getElementById('docConsigneeCompany').textContent = document.getElementById('consigneeCompany').value || '[Company Name]';
+            document.getElementById('docConsigneeAddress').textContent = document.getElementById('consigneeAddress').value || '[Address]';
+            const tel = document.getElementById('consigneeTel').value;
+            document.getElementById('docConsigneeTel').textContent = tel ? 'Tel: ' + tel : 'Tel: [Tel]';
+
+            // Update packing table
+            const tbody = document.getElementById('packingTableBody');
+            tbody.innerHTML = packingItems.map((item, idx) => `
+                <tr>
+                    <td class="table-num">${idx + 1}</td>
+                    <td>${item.description}</td>
+                    <td class="table-qty">${item.qty}</td>
+                    <td class="table-nw">${item.nw ? parseFloat(item.nw).toFixed(2) : '0.00'}</td>
+                    <td class="table-gw">${item.gw ? parseFloat(item.gw).toFixed(2) : '0.00'}</td>
+                    <td class="table-cbm">${item.meas ? parseFloat(item.meas).toFixed(4) : '0.0000'}</td>
+                </tr>
+            `).join('');
+
+            // Calculate totals
+            const totalQty = packingItems.reduce((sum, item) => sum + (parseFloat(item.qty) || 0), 0);
+            const totalNW = packingItems.reduce((sum, item) => sum + (parseFloat(item.nw) || 0), 0);
+            const totalGW = packingItems.reduce((sum, item) => sum + (parseFloat(item.gw) || 0), 0);
+            const totalMeas = packingItems.reduce((sum, item) => sum + (parseFloat(item.meas) || 0), 0);
+
+            document.getElementById('totalQty').textContent = totalQty;
+            document.getElementById('totalNW').textContent = totalNW.toFixed(2);
+            document.getElementById('totalGW').textContent = totalGW.toFixed(2);
+            document.getElementById('totalMeas').textContent = totalMeas.toFixed(4);
+
+            document.getElementById('docTotalMeasurement').textContent = totalMeas.toFixed(4);
+            document.getElementById('docTotalGrossWeight').textContent = totalGW.toFixed(2);
+
+            // Update packages info
+            const packagesDisplay = document.getElementById('packagesDisplay');
+            packagesDisplay.innerHTML = packageItems.map((pkg, idx) => {
+                const dims = pkg.length || pkg.width || pkg.height
+                    ? `${pkg.length || '-'} x ${pkg.width || '-'} x ${pkg.height || '-'} cm`
+                    : '';
+                return `<div class="package-item">*PACKING #${idx + 1}: ${pkg.content} ${dims ? '; ' + dims : ''}</div>`;
+            }).join('');
+
+            // Update payment info
+            document.getElementById('docCartonsNo').textContent = document.getElementById('cartonsNo').value || '';
+            document.getElementById('docIncoterms').textContent = document.getElementById('incoterms').value;
+            document.getElementById('docIncotermsLocation').textContent = (document.getElementById('incotermsCity').value || 'Incheon') + ', ' + (document.getElementById('incotermsCountry').value || 'South Korea');
+
+            const currencySelect = document.getElementById('currency');
+            const currencyCode = currencySelect.value;
+            const currencySymbol = { 'USD': '$', 'KRW': '₩', 'EUR': '€', 'CNY': '¥', 'JPY': '¥' }[currencyCode] || '$';
+            document.getElementById('docCurrency').textContent = currencyCode;
+            const amount = parseFloat(document.getElementById('totalAmount').value) || 0;
+            document.getElementById('docTotalAmount').textContent = amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Event listeners
+        document.getElementById('invoiceNo').addEventListener('change', updateDocument);
+        document.getElementById('exportDate').addEventListener('change', updateDocument);
+        document.getElementById('consigneeCompany').addEventListener('change', updateDocument);
+        document.getElementById('consigneeAddress').addEventListener('change', updateDocument);
+        document.getElementById('consigneeTel').addEventListener('change', updateDocument);
+        document.getElementById('incoterms').addEventListener('change', updateDocument);
+        document.getElementById('incotermsCity').addEventListener('change', updateDocument);
+        document.getElementById('incotermsCountry').addEventListener('change', updateDocument);
+        document.getElementById('currency').addEventListener('change', updateDocument);
+        document.getElementById('totalAmount').addEventListener('change', updateDocument);
+        document.getElementById('cartonsNo').addEventListener('change', updateDocument);
+
+        // Load and set stamp image from file
+        fetch('/image1_b64.txt')
+            .then(response => response.text())
+            .then(base64 => {
+                document.getElementById('stampImage').src = 'data:image/png;base64,' + base64;
+            })
+            .catch(() => {
+                // Fallback: embed base64 directly
+                const stampBase64 = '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';
+                document.getElementById('stampImage').src = 'data:image/png;base64,' + stampBase64;
+            });
+
+        // Initial document update
+        updateDocument();
+    </script>
+</body>
+</html>

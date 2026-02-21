@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주신에코솔루션(주) 양식 모음</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── Header ── */
+        .header {
+            background: linear-gradient(135deg, #1B3A5C 0%, #2c5f8a 100%);
+            color: #fff;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 13px;
+            font-weight: 300;
+            opacity: 0.8;
+            margin-left: 12px;
+        }
+
+        .header-right {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        /* ── Layout ── */
+        .layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 280px;
+            background: #fff;
+            border-right: 1px solid #e0e4e8;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.04);
+        }
+
+        .sidebar-title {
+            padding: 20px 24px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #8c95a0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: #3a4550;
+            font-size: 14px;
+            font-weight: 400;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: #f0f4f8;
+            color: #1B3A5C;
+        }
+
+        .nav-link.active {
+            background: #e8f0fe;
+            color: #1B3A5C;
+            font-weight: 600;
+            border-color: #1B3A5C;
+        }
+
+        .nav-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .nav-link-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-link-name {
+            line-height: 1.3;
+        }
+
+        .nav-link-desc {
+            font-size: 11px;
+            color: #8c95a0;
+            font-weight: 400;
+        }
+
+        .nav-link.active .nav-link-desc {
+            color: #5a7ba5;
+        }
+
+        /* Category colors */
+        .cat-domestic { background: #e8f5e9; }
+        .cat-trade { background: #e3f2fd; }
+        .cat-finance { background: #fff3e0; }
+        .cat-inspect { background: #f3e5f5; }
+
+        /* ── Sidebar footer ── */
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e0e4e8;
+            font-size: 11px;
+            color: #a0a8b2;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* ── Main content ── */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Welcome screen ── */
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .welcome-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #1B3A5C, #2c5f8a);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 28px;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(27, 58, 92, 0.25);
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1B3A5C;
+            margin-bottom: 12px;
+        }
+
+        .welcome-desc {
+            font-size: 15px;
+            color: #6b7785;
+            max-width: 420px;
+            line-height: 1.7;
+            margin-bottom: 36px;
+        }
+
+        .welcome-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 640px;
+            width: 100%;
+        }
+
+        .welcome-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .welcome-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            border-color: #1B3A5C;
+        }
+
+        .welcome-card-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-card-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #3a4550;
+        }
+
+        /* ── iframe ── */
+        .form-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+
+        .form-frame.visible {
+            display: block;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                top: 64px;
+                bottom: 0;
+                z-index: 99;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                top: 64px;
+                background: rgba(0,0,0,0.4);
+                z-index: 98;
+            }
+
+            .sidebar-overlay.open {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: flex !important;
+            }
+
+            .welcome-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleSidebar()">&#9776;</button>
+            <div class="header-logo">JS</div>
+            <span class="header-title">주신에코솔루션(주) 양식 모음</span>
+            <span class="header-subtitle">사내 문서 양식 작성 시스템</span>
+        </div>
+    </header>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Layout -->
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-title">양식 목록</div>
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a class="nav-link" data-form="견적서_생성기.html" onclick="loadForm(this)">
+                        <div class="nav-icon cat-domestic">&#128203;</div>
+                        <div class="nav-link-text">
+                            <span class="nav-link-name">견적서</span>
+                            <span class="nav-link-desc">공급가액 / 대가 견적서 작성</span>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-form="거래명세서_생성기.html" onclick="loadForm(this)">
+                        <div class="nav-icon cat-domestic">&#128196;</div>
+                        <div class="nav-link-text">
+                            <span class="nav-link-name">거래명세서</span>
+                            <span class="nav-link-desc">거래 내역 명세서 작성</span>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-form="검수조서_생성기.html" onclick="loadForm(this)">
+                        <div class="nav-icon cat-inspect">&#128270;</div>
+                        <div class="nav-link-text">
+                            <span class="nav-link-name">검수조서</span>
+                            <span class="nav-link-desc">납품 검수 보고서 작성</span>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-form="지출결의서_생성기.html" onclick="loadForm(this)">
+                        <div class="nav-icon cat-finance">&#128176;</div>
+                        <div class="nav-link-text">
+                            <span class="nav-link-name">지출결의서</span>
+                            <span class="nav-link-desc">지출 결의 및 승인 요청</span>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-form="Packing_List_생성기.html" onclick="loadForm(this)">
+                        <div class="nav-icon cat-trade">&#128230;</div>
+                        <div class="nav-link-text">
+                            <span class="nav-link-name">Packing List</span>
+                            <span class="nav-link-desc">수출 포장 명세서 작성</span>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-form="Commercial_Invoice_생성기.html" onclick="loadForm(this)">
+                        <div class="nav-icon cat-trade">&#127758;</div>
+                        <div class="nav-link-text">
+                            <span class="nav-link-name">Commercial Invoice</span>
+                            <span class="nav-link-desc">수출 상업 송장 작성</span>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                &copy; 2026 주신에코솔루션(주)
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-icon">&#128221;</div>
+                <h1 class="welcome-title">양식 모음에 오신 것을 환영합니다</h1>
+                <p class="welcome-desc">
+                    왼쪽 메뉴에서 원하는 양식을 선택하여 바로 작성하고 PDF로 다운로드하세요.
+                    모든 양식은 웹 브라우저에서 직접 입력 가능합니다.
+                </p>
+                <div class="welcome-cards">
+                    <div class="welcome-card" onclick="loadFormByName('견적서_생성기.html')">
+                        <div class="welcome-card-icon">&#128203;</div>
+                        <div class="welcome-card-name">견적서</div>
+                    </div>
+                    <div class="welcome-card" onclick="loadFormByName('거래명세서_생성기.html')">
+                        <div class="welcome-card-icon">&#128196;</div>
+                        <div class="welcome-card-name">거래명세서</div>
+                    </div>
+                    <div class="welcome-card" onclick="loadFormByName('검수조서_생성기.html')">
+                        <div class="welcome-card-icon">&#128270;</div>
+                        <div class="welcome-card-name">검수조서</div>
+                    </div>
+                    <div class="welcome-card" onclick="loadFormByName('지출결의서_생성기.html')">
+                        <div class="welcome-card-icon">&#128176;</div>
+                        <div class="welcome-card-name">지출결의서</div>
+                    </div>
+                    <div class="welcome-card" onclick="loadFormByName('Packing_List_생성기.html')">
+                        <div class="welcome-card-icon">&#128230;</div>
+                        <div class="welcome-card-name">Packing List</div>
+                    </div>
+                    <div class="welcome-card" onclick="loadFormByName('Commercial_Invoice_생성기.html')">
+                        <div class="welcome-card-icon">&#127758;</div>
+                        <div class="welcome-card-name">Commercial Invoice</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form iframe -->
+            <iframe class="form-frame" id="formFrame"></iframe>
+        </div>
+
+    </div>
+
+    <script>
+        // Load form into iframe
+        function loadForm(el) {
+            const formFile = el.getAttribute('data-form');
+
+            // Update active state
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            el.classList.add('active');
+
+            // Hide welcome, show iframe
+            document.getElementById('welcomeScreen').style.display = 'none';
+            const frame = document.getElementById('formFrame');
+            frame.classList.add('visible');
+            frame.src = formFile;
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        }
+
+        // Load form by filename (for welcome cards)
+        function loadFormByName(filename) {
+            const link = document.querySelector('.nav-link[data-form="' + filename + '"]');
+            if (link) loadForm(link);
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('open');
+        }
+    </script>
+
+</body>
+</html>

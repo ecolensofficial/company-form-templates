@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주신에코솔루션 - 거래명세서 생성기</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a1a;
+  }
+
+  /* ── 상단 네비게이션 ── */
+  .top-bar {
+    background: #1B3A5C;
+    color: white;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.3px;
+  }
+  .top-bar .logo {
+    width: 28px; height: 28px;
+    background: #4CAF50;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px;
+  }
+
+  /* ── 메인 레이아웃 ── */
+  .main-layout {
+    display: flex;
+    height: calc(100vh - 52px);
+  }
+
+  /* ── 왼쪽: 입력 패널 ── */
+  .input-panel {
+    width: 440px;
+    min-width: 440px;
+    background: white;
+    overflow-y: auto;
+    border-right: 1px solid #e0e0e0;
+    padding: 24px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1B3A5C;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #1B3A5C;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 4px;
+  }
+
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #1B3A5C;
+    box-shadow: 0 0 0 2px rgba(27,58,92,0.1);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+  }
+  .form-row .form-group { flex: 1; }
+
+  .type-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .type-btn {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid #d0d0d0;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .type-btn.active {
+    border-color: #1B3A5C;
+    background: #EBF0F7;
+    color: #1B3A5C;
+  }
+  .type-btn:hover { border-color: #1B3A5C; }
+
+  /* 항목 테이블 입력 */
+  .items-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .item-row {
+    background: #f8f9fa;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .item-row .row-num {
+    position: absolute;
+    top: 8px; left: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #999;
+  }
+  .item-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .item-fields .wide { grid-column: 1 / -1; }
+  .item-fields input {
+    padding: 6px 8px;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .item-fields input:focus {
+    outline: none;
+    border-color: #1B3A5C;
+  }
+  .item-fields input::placeholder { color: #aaa; }
+
+  .remove-item {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: none;
+    border: none;
+    color: #cc3333;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .add-item-btn {
+    width: 100%;
+    padding: 8px;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    background: transparent;
+    color: #666;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .add-item-btn:hover {
+    border-color: #1B3A5C;
+    color: #1B3A5C;
+    background: #f5f7fa;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: #1B3A5C;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    margin-top: 20px;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #142d47; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 10px;
+    background: white;
+    color: #1B3A5C;
+    border: 2px solid #1B3A5C;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: #EBF0F7; }
+
+  .spacer { height: 20px; }
+
+  /* ── 오른쪽: 미리보기 ── */
+  .preview-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+    display: flex;
+    justify-content: center;
+    background: #e8eaed;
+  }
+
+  .preview-wrapper {
+    width: 210mm;
+    min-height: 297mm;
+    background: white;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.12);
+    padding: 0;
+    position: relative;
+  }
+
+  /* ============================================ */
+  /* ===== 견적서 PDF 스타일 (미리보기 공용) ===== */
+  /* ============================================ */
+  .quote-page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 14mm 16mm 16mm 16mm;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: #1a1a1a;
+    position: relative;
+    background: white;
+  }
+  .quote-page.pdf-mode {
+    height: 297mm;
+    min-height: unset;
+    overflow: hidden;
+  }
+
+  /* 상단 헤더 */
+  .quote-header {
+    text-align: center;
+    margin-bottom: 6mm;
+    position: relative;
+  }
+  .quote-header h1 {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 12px;
+    color: #1B3A5C;
+    margin-bottom: 2px;
+  }
+  .quote-number {
+    font-size: 11px;
+    color: #777;
+  }
+
+  /* 수신/총액 바 */
+  .quote-summary-bar {
+    display: flex;
+    align-items: stretch;
+    border: 2px solid #1B3A5C;
+    border-radius: 0;
+    margin-bottom: 5mm;
+    overflow: hidden;
+  }
+  .summary-left {
+    flex: 1;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .summary-left .line {
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .summary-left .line .lbl {
+    font-weight: 700;
+    min-width: 50px;
+    color: #333;
+  }
+  .summary-right {
+    background: #1B3A5C;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 220px;
+  }
+  .summary-right .total-label {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-bottom: 2px;
+  }
+  .summary-right .total-amount {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+  .summary-right .total-suffix {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.8;
+  }
+
+  /* 정보 테이블 (공급자/공급받는자) */
+  .info-tables {
+    display: flex;
+    gap: 4mm;
+    margin-bottom: 5mm;
+  }
+  .info-table {
+    flex: 1;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .info-table th {
+    background: #F4F6F8;
+    font-weight: 600;
+    padding: 5px 8px;
+    border: 1px solid #ccc;
+    text-align: center;
+    white-space: nowrap;
+    width: 60px;
+    color: #333;
+  }
+  .info-table td {
+    padding: 5px 8px;
+    border: 1px solid #ccc;
+    color: #333;
+  }
+  .info-table .header-cell {
+    background: #1B3A5C;
+    color: white;
+    text-align: center;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 6px;
+  }
+
+  /* 품목 테이블 */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 4mm;
+    font-size: 11px;
+  }
+  .items-table thead th {
+    background: #1B3A5C;
+    color: white;
+    font-weight: 600;
+    padding: 7px 6px;
+    text-align: center;
+    font-size: 11px;
+    border: 1px solid #1B3A5C;
+  }
+  .items-table tbody td {
+    padding: 6px 6px;
+    border: 1px solid #d0d0d0;
+    text-align: center;
+  }
+  .items-table tbody td.left { text-align: left; }
+  .items-table tbody td.right { text-align: right; }
+  .items-table tbody tr:nth-child(even) { background: #fafbfc; }
+  .items-table tfoot td {
+    padding: 7px 6px;
+    border: 1px solid #d0d0d0;
+    font-weight: 700;
+    text-align: center;
+    font-size: 12px;
+  }
+  .items-table tfoot .label-cell {
+    background: #F4F6F8;
+  }
+  .items-table tfoot .amount-cell {
+    text-align: right;
+    padding-right: 10px;
+  }
+
+  /* 하단 비고/조건 */
+  .quote-notes {
+    border: 1px solid #d0d0d0;
+    border-radius: 0;
+    padding: 10px 12px;
+    margin-bottom: 5mm;
+    font-size: 11px;
+    min-height: 40px;
+  }
+  .quote-notes .notes-title {
+    font-weight: 700;
+    color: #1B3A5C;
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+  .quote-notes p {
+    margin: 2px 0;
+    line-height: 1.6;
+    color: #444;
+  }
+
+  /* 직인 영역 */
+  .seal-area {
+    text-align: right;
+    margin-top: 8mm;
+    padding-right: 10mm;
+  }
+  .seal-area .company-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1B3A5C;
+  }
+  .seal-area .rep-name {
+    font-size: 13px;
+    margin-top: 2px;
+    color: #333;
+  }
+  .seal-wrap {
+    display: inline-block;
+    position: relative;
+    width: 70px;
+    height: 70px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  .seal-wrap .seal-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .seal-wrap .seal-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    font-weight: 900;
+    color: rgba(0, 0, 0, 0.5);
+    text-shadow: none;
+    pointer-events: none;
+    letter-spacing: 1px;
+  }
+
+  /* 푸터 */
+  .quote-footer {
+    position: absolute;
+    bottom: 10mm;
+    left: 16mm;
+    right: 16mm;
+    text-align: center;
+    font-size: 10px;
+    color: #999;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 6px;
+  }
+
+  /* 빈 행 스타일 */
+  .empty-row td {
+    color: transparent;
+    height: 28px;
+  }
+
+  /* 반응형 */
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .input-panel { width: 100%; min-width: unset; max-height: 50vh; }
+    .preview-panel { padding: 16px; }
+    .preview-wrapper { transform: scale(0.6); transform-origin: top center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">E</div>
+  주신에코솔루션 · 거래명세서 생성기
+</div>
+
+<div class="main-layout">
+  <!-- ===== 왼쪽 입력 패널 ===== -->
+  <div class="input-panel">
+
+    <!-- 견적서 유형 -->
+    <div class="section-title">거래명세서 유형</div>
+    <div class="type-selector">
+      <button class="type-btn active" onclick="setType('inclusive')" id="btn-inclusive">
+        공급대가용<br><small style="font-weight:400;font-size:11px;color:#888">부가세 포함 단일금액</small>
+      </button>
+      <button class="type-btn" onclick="setType('separate')" id="btn-separate">
+        공급가액 + 부가세<br><small style="font-weight:400;font-size:11px;color:#888">공급가액·세액 분리</small>
+      </button>
+    </div>
+
+    <!-- 기본 정보 -->
+    <div class="section-title">기본 정보</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>거래일자</label>
+        <input type="date" id="quoteDate">
+      </div>
+      <div class="form-group">
+        <label>거래번호</label>
+        <input type="text" id="quoteNo" placeholder="자동생성 또는 직접입력">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>거래일자</label>
+        <input type="date" id="validPeriod">
+      </div>
+      <div class="form-group">
+        <label>납품일자</label>
+        <input type="date" id="deliveryDate">
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 수신처 -->
+    <div class="section-title">수신처</div>
+    <div class="form-group">
+      <label>수신 (회사명/담당자)</label>
+      <input type="text" id="clientName" placeholder="예: (주)OO건설 / 홍길동 과장">
+    </div>
+    <div class="form-group">
+      <label>참조</label>
+      <input type="text" id="clientRef" placeholder="예: 구매팀 / 김대리">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>연락처</label>
+        <input type="text" id="clientContact" placeholder="전화번호 또는 이메일">
+      </div>
+      <div class="form-group">
+        <label>결제조건</label>
+        <input type="text" id="paymentTerms" placeholder="예: 납품 후 30일">
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 공급자 정보 (수정 가능) -->
+    <div class="section-title">공급자 (우리 회사) <span style="font-size:10px;font-weight:400;color:#999;text-transform:none;">수정 가능</span></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>상호</label>
+        <input type="text" id="myName" value="주신에코솔루션(주)">
+      </div>
+      <div class="form-group">
+        <label>대표자</label>
+        <input type="text" id="myRep" value="장길남">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>사업자등록번호</label>
+      <input type="text" id="myBizNo" value="172-87-00849">
+    </div>
+    <div class="form-group">
+      <label>주소</label>
+      <input type="text" id="myAddr" value="강원특별자치도 횡성군 우천면 수남로 266번길 7 우천농공단지">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>업태</label>
+        <input type="text" id="myBizType" value="제조업">
+      </div>
+      <div class="form-group">
+        <label>종목</label>
+        <input type="text" id="myBizItem" value="플라스틱리싸이클링">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>전화</label>
+        <input type="text" id="myPhone" value="033-342-2148">
+      </div>
+      <div class="form-group">
+        <label>팩스</label>
+        <input type="text" id="myFax" value="0504-254-2148">
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 품목 -->
+    <div class="items-header">
+      <div class="section-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0;">품목 내역</div>
+    </div>
+    <div id="itemsList"></div>
+    <button class="add-item-btn" onclick="addItem()">+ 품목 추가</button>
+
+    <div class="spacer"></div>
+
+    <!-- 도장 업로드 -->
+    <div class="section-title">도장 날인</div>
+    <div class="form-group">
+      <label>도장 이미지 업로드</label>
+      <div id="sealUploadArea" style="border:2px dashed #ccc;border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;" onclick="document.getElementById('sealFileInput').click()">
+        <div id="sealPreviewThumb" style="display:none;margin-bottom:8px;"></div>
+        <div id="sealUploadText" style="color:#888;font-size:12px;">클릭하여 도장 이미지를 선택하세요<br><small style="color:#aaa;">(PNG, JPG 권장 / 투명 배경 PNG 최적)</small></div>
+        <input type="file" id="sealFileInput" accept="image/*" style="display:none;" onchange="handleSealUpload(event)">
+      </div>
+      <button id="sealRemoveBtn" style="display:none;margin-top:6px;padding:4px 10px;background:#f0f0f0;border:1px solid #ccc;border-radius:4px;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:#cc3333;" onclick="removeSeal()">도장 제거</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 비고 -->
+    <div class="section-title">비고</div>
+    <div class="form-group">
+      <label>비고 / 특이사항</label>
+      <textarea id="notes" rows="3" placeholder="추가 메모 사항"></textarea>
+    </div>
+
+    <!-- 버튼 -->
+    <button class="btn-primary" onclick="generatePDF()">📄 PDF 다운로드</button>
+    <button class="btn-secondary" onclick="resetForm()">초기화</button>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ===== 오른쪽 미리보기 ===== -->
+  <div class="preview-panel">
+    <div class="preview-wrapper">
+      <div id="quotePreview" class="quote-page">
+        <!-- 미리보기가 여기 렌더링됩니다 -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 상태 ──
+let quoteType = 'inclusive'; // 'inclusive' = 공급대가, 'separate' = 공급가액+부가세
+let items = [];
+let itemIdCounter = 0;
+let sealImageData = null; // 업로드된 도장 이미지 데이터 URL
+
+// ── 초기화 ──
+window.addEventListener('DOMContentLoaded', () => {
+  // 오늘 날짜
+  const today = new Date();
+  document.getElementById('quoteDate').value = today.toISOString().slice(0, 10);
+
+  // 거래번호 자동생성
+  const ymd = today.toISOString().slice(0, 10).replace(/-/g, '');
+  document.getElementById('quoteNo').value = `T-${ymd}-001`;
+
+  // 기본 품목 2개
+  addItem();
+  addItem();
+
+  // 모든 input에 change 이벤트
+  document.querySelectorAll('.input-panel input, .input-panel select, .input-panel textarea').forEach(el => {
+    el.addEventListener('input', renderPreview);
+  });
+
+  renderPreview();
+});
+
+// ── 견적서 유형 변경 ──
+function setType(type) {
+  quoteType = type;
+  document.getElementById('btn-inclusive').classList.toggle('active', type === 'inclusive');
+  document.getElementById('btn-separate').classList.toggle('active', type === 'separate');
+  renderPreview();
+}
+
+// ── 품목 추가/삭제 ──
+function addItem() {
+  const id = ++itemIdCounter;
+  items.push({ id, name: '', spec: '', qty: '', price: '', remark: '' });
+  renderItems();
+  renderPreview();
+}
+
+function removeItem(id) {
+  items = items.filter(i => i.id !== id);
+  renderItems();
+  renderPreview();
+}
+
+function renderItems() {
+  const container = document.getElementById('itemsList');
+  container.innerHTML = items.map((item, idx) => `
+    <div class="item-row">
+      <span class="row-num">#${idx + 1}</span>
+      <button class="remove-item" onclick="removeItem(${item.id})" title="삭제">&times;</button>
+      <div class="item-fields">
+        <input class="wide" placeholder="품명" value="${esc(item.name)}"
+               oninput="updateItem(${item.id},'name',this.value)">
+        <input placeholder="규격" value="${esc(item.spec)}"
+               oninput="updateItem(${item.id},'spec',this.value)">
+        <input placeholder="수량" type="number" value="${item.qty}"
+               oninput="updateItem(${item.id},'qty',this.value)">
+        <input placeholder="단가 (원)" type="number" value="${item.price}"
+               oninput="updateItem(${item.id},'price',this.value)">
+        <input placeholder="비고" value="${esc(item.remark)}"
+               oninput="updateItem(${item.id},'remark',this.value)">
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateItem(id, field, value) {
+  const item = items.find(i => i.id === id);
+  if (item) {
+    item[field] = value;
+    renderPreview();
+  }
+}
+
+function esc(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── 도장 업로드 ──
+function handleSealUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    sealImageData = e.target.result;
+    document.getElementById('sealPreviewThumb').innerHTML = `<img src="${sealImageData}" style="max-width:60px;max-height:60px;object-fit:contain;">`;
+    document.getElementById('sealPreviewThumb').style.display = 'block';
+    document.getElementById('sealUploadText').innerHTML = '도장이 업로드되었습니다.<br><small style="color:#aaa;">클릭하여 변경</small>';
+    document.getElementById('sealUploadArea').style.borderColor = '#1B3A5C';
+    document.getElementById('sealRemoveBtn').style.display = 'inline-block';
+    renderPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeSeal() {
+  sealImageData = null;
+  document.getElementById('sealFileInput').value = '';
+  document.getElementById('sealPreviewThumb').style.display = 'none';
+  document.getElementById('sealUploadText').innerHTML = '클릭하여 도장 이미지를 선택하세요<br><small style="color:#aaa;">(PNG, JPG 권장 / 투명 배경 PNG 최적)</small>';
+  document.getElementById('sealUploadArea').style.borderColor = '#ccc';
+  document.getElementById('sealRemoveBtn').style.display = 'none';
+  renderPreview();
+}
+
+// ── 숫자 포맷 ──
+function fmt(n) {
+  return Number(n).toLocaleString('ko-KR');
+}
+
+// ── 미리보기 렌더링 ──
+function renderPreview() {
+  const v = getFormValues();
+
+  // 금액 계산
+  let subtotal = 0;
+  const computedItems = items.map((item, idx) => {
+    const qty = parseFloat(item.qty) || 0;
+    const price = parseFloat(item.price) || 0;
+    const amount = qty * price;
+    subtotal += amount;
+    return { ...item, idx: idx + 1, qty, price, amount };
+  });
+
+  let supplyPrice, vat, grandTotal;
+  if (quoteType === 'inclusive') {
+    // 공급대가용: 입력금액이 곧 공급대가 (부가세 포함)
+    grandTotal = subtotal;
+    supplyPrice = subtotal;
+    vat = 0;
+  } else {
+    // 공급가액 + 부가세
+    supplyPrice = subtotal;
+    vat = Math.round(subtotal * 0.1);
+    grandTotal = supplyPrice + vat;
+  }
+
+  const typeLabel = quoteType === 'inclusive' ? '공급대가 (부가세 포함)' : '공급가액 + 부가세';
+
+  // 빈 행 채우기 (최소 10행)
+  const minRows = 10;
+  const emptyRows = Math.max(0, minRows - computedItems.length);
+
+  const preview = document.getElementById('quotePreview');
+  preview.innerHTML = `
+    <!-- 헤더 -->
+    <div class="quote-header">
+      <h1>거 래 명 세 서</h1>
+      <div class="quote-number">No. ${esc(v.quoteNo)}&nbsp;&nbsp;|&nbsp;&nbsp;${esc(v.quoteDate)}&nbsp;&nbsp;|&nbsp;&nbsp;${typeLabel}</div>
+    </div>
+
+    <!-- 수신/총액 바 -->
+    <div class="quote-summary-bar">
+      <div class="summary-left">
+        <div class="line"><span class="lbl">수 신</span> <span>${esc(v.clientName) || '(수신처)'}</span></div>
+        ${v.clientRef ? `<div class="line"><span class="lbl">참 조</span> <span>${esc(v.clientRef)}</span></div>` : ''}
+        ${v.clientContact ? `<div class="line"><span class="lbl">연락처</span> <span>${esc(v.clientContact)}</span></div>` : ''}
+        ${v.paymentTerms ? `<div class="line"><span class="lbl">결 제</span> <span>${esc(v.paymentTerms)}</span></div>` : ''}
+      </div>
+      <div class="summary-right">
+        <div class="total-label">${quoteType === 'inclusive' ? '거래금액 (부가세 포함)' : '거래금액 (VAT 별도)'}</div>
+        <div class="total-amount">₩ ${fmt(grandTotal)}</div>
+      </div>
+    </div>
+
+    <!-- 공급자 정보 -->
+    <table class="info-table" style="width:100%;margin-bottom:5mm;">
+      <tr><td colspan="8" class="header-cell">공 급 자</td></tr>
+      <tr>
+        <th>상 호</th><td>${esc(v.myName)}</td>
+        <th>대표자</th><td>${esc(v.myRep)}</td>
+        <th>사업자번호</th><td colspan="3">${esc(v.myBizNo)}</td>
+      </tr>
+      <tr>
+        <th>주 소</th><td colspan="3" style="font-size:10px">${esc(v.myAddr)}</td>
+        <th>업 태</th><td>${esc(v.myBizType) || '-'}</td>
+        <th>종 목</th><td>${esc(v.myBizItem) || '-'}</td>
+      </tr>
+      <tr>
+        <th>전 화</th><td>${esc(v.myPhone)}</td>
+        <th>팩 스</th><td>${esc(v.myFax)}</td>
+        <td colspan="4"></td>
+      </tr>
+    </table>
+
+    <!-- 품목 테이블 -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width:30px">No</th>
+          <th style="min-width:120px">품 명</th>
+          <th style="width:80px">규 격</th>
+          <th style="width:50px">수 량</th>
+          <th style="width:90px">단 가</th>
+          <th style="width:100px">금 액</th>
+          <th style="width:70px">비 고</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${computedItems.map(i => `
+          <tr>
+            <td>${i.idx}</td>
+            <td class="left">${esc(i.name) || '-'}</td>
+            <td>${esc(i.spec) || '-'}</td>
+            <td>${i.qty || '-'}</td>
+            <td class="right">${i.price ? fmt(i.price) : '-'}</td>
+            <td class="right">${i.amount ? fmt(i.amount) : '-'}</td>
+            <td>${esc(i.remark) || ''}</td>
+          </tr>
+        `).join('')}
+        ${Array(emptyRows).fill('<tr class="empty-row"><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>').join('')}
+      </tbody>
+      <tfoot>
+        ${quoteType === 'separate' ? `
+          <tr>
+            <td colspan="5" class="label-cell">공급가액</td>
+            <td class="amount-cell">${fmt(supplyPrice)}</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td colspan="5" class="label-cell">부가세 (10%)</td>
+            <td class="amount-cell">${fmt(vat)}</td>
+            <td></td>
+          </tr>
+          <tr style="background:#EBF0F7;">
+            <td colspan="5" class="label-cell" style="font-size:13px;background:#1B3A5C;color:white;">합 계</td>
+            <td class="amount-cell" style="font-size:13px;font-weight:900;background:#EBF0F7;">${fmt(grandTotal)}</td>
+            <td style="background:#EBF0F7;"></td>
+          </tr>
+        ` : `
+          <tr style="background:#EBF0F7;">
+            <td colspan="5" class="label-cell" style="font-size:13px;background:#1B3A5C;color:white;">합 계 (부가세 포함)</td>
+            <td class="amount-cell" style="font-size:13px;font-weight:900;background:#EBF0F7;">${fmt(grandTotal)}</td>
+            <td style="background:#EBF0F7;"></td>
+          </tr>
+        `}
+      </tfoot>
+    </table>
+
+    <!-- 비고/조건 -->
+    <div class="quote-notes">
+      <div class="notes-title">비고 및 조건</div>
+      ${v.validPeriod ? `<p>• 거래일자: ${esc(v.validPeriod)}</p>` : ''}
+      ${v.deliveryDate ? `<p>• 납품일자: ${esc(v.deliveryDate)}</p>` : ''}
+      ${v.notes ? `<p>• ${esc(v.notes)}</p>` : ''}
+    </div>
+
+    <!-- 직인 -->
+    <div class="seal-area">
+      <span class="company-name">${esc(v.myName)}</span><br>
+      <span class="rep-name">대표이사 ${esc(v.myRep)}</span>
+      ${sealImageData
+        ? `<span class="seal-wrap"><img src="${sealImageData}" class="seal-img" style="opacity:0.75;" alt="직인"><span class="seal-overlay">(인)</span></span>`
+        : `<span class="seal-wrap"><span class="seal-overlay">(인)</span></span>`
+      }
+    </div>
+
+    <!-- 푸터 -->
+    <div class="quote-footer">
+      ${esc(v.myName)} | ${esc(v.myAddr)} | TEL ${esc(v.myPhone)} | FAX ${esc(v.myFax)}
+    </div>
+  `;
+}
+
+function getFormValues() {
+  return {
+    quoteDate: document.getElementById('quoteDate').value,
+    quoteNo: document.getElementById('quoteNo').value,
+    validPeriod: document.getElementById('validPeriod').value,
+    deliveryDate: document.getElementById('deliveryDate').value,
+    clientName: document.getElementById('clientName').value,
+    clientRef: document.getElementById('clientRef').value,
+    clientContact: document.getElementById('clientContact').value,
+    myName: document.getElementById('myName').value,
+    myRep: document.getElementById('myRep').value,
+    myBizNo: document.getElementById('myBizNo').value,
+    myAddr: document.getElementById('myAddr').value,
+    myBizType: document.getElementById('myBizType').value,
+    myBizItem: document.getElementById('myBizItem').value,
+    myPhone: document.getElementById('myPhone').value,
+    myFax: document.getElementById('myFax').value,
+    paymentTerms: document.getElementById('paymentTerms').value,
+    notes: document.getElementById('notes').value,
+  };
+}
+
+// ── PDF 생성 ──
+function generatePDF() {
+  const element = document.getElementById('quotePreview');
+  const v = getFormValues();
+  const fileName = `거래명세서_${v.clientName || '미정'}_${v.quoteDate}.pdf`;
+
+  const btn = document.querySelector('.btn-primary');
+  btn.textContent = 'PDF 생성 중...';
+  btn.disabled = true;
+
+  // PDF 모드로 전환 (정확히 A4 크기로 고정)
+  element.classList.add('pdf-mode');
+
+  // html2canvas로 캡처 후 jsPDF로 정확히 1페이지 PDF 생성
+  html2canvas(element, {
+    scale: 2,
+    useCORS: true,
+    letterRendering: true,
+    width: element.scrollWidth,
+    height: element.scrollHeight
+  }).then(canvas => {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+
+    const pageW = 210;
+    const pageH = 297;
+
+    // 캔버스를 A4 전체에 맞춰 1장으로 삽입
+    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+    pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+
+    pdf.save(fileName);
+
+    element.classList.remove('pdf-mode');
+    btn.textContent = '📄 PDF 다운로드';
+    btn.disabled = false;
+  }).catch(() => {
+    element.classList.remove('pdf-mode');
+    btn.textContent = '📄 PDF 다운로드';
+    btn.disabled = false;
+  });
+}
+
+// ── 초기화 ──
+function resetForm() {
+  if (!confirm('입력 내용을 모두 초기화하시겠습니까?')) return;
+
+  document.getElementById('clientName').value = '';
+  document.getElementById('clientRef').value = '';
+  document.getElementById('clientContact').value = '';
+  document.getElementById('paymentTerms').value = '';
+  document.getElementById('notes').value = '';
+  document.getElementById('deliveryDate').value = '';
+
+  items = [];
+  itemIdCounter = 0;
+  addItem();
+  addItem();
+
+  const today = new Date();
+  const ymd = today.toISOString().slice(0, 10).replace(/-/g, '');
+  document.getElementById('quoteNo').value = `T-${ymd}-001`;
+
+  renderPreview();
+}
+</script>
+
+</body>
+</html>

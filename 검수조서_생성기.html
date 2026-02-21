@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주신에코솔루션 - 검수조서 생성기</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a1a;
+  }
+
+  .top-bar {
+    background: #1B3A5C;
+    color: white;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.3px;
+  }
+  .top-bar .logo {
+    width: 28px; height: 28px;
+    background: #4CAF50;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px;
+  }
+
+  .main-layout {
+    display: flex;
+    height: calc(100vh - 52px);
+  }
+
+  /* ── 왼쪽 입력 패널 ── */
+  .input-panel {
+    width: 440px;
+    min-width: 440px;
+    background: white;
+    overflow-y: auto;
+    border-right: 1px solid #e0e0e0;
+    padding: 24px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1B3A5C;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #1B3A5C;
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 4px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #1B3A5C;
+    box-shadow: 0 0 0 2px rgba(27,58,92,0.1);
+  }
+
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-group { flex: 1; }
+
+  .spacer { height: 20px; }
+
+  /* 체크리스트 항목 */
+  .check-item {
+    background: #f8f9fa;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .check-item .row-num {
+    position: absolute;
+    top: 8px; left: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #999;
+  }
+  .check-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .check-fields .wide { grid-column: 1 / -1; }
+  .check-fields input, .check-fields select {
+    padding: 6px 8px;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .check-fields input:focus { outline: none; border-color: #1B3A5C; }
+  .check-fields input::placeholder { color: #aaa; }
+
+  .remove-item {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: none;
+    border: none;
+    color: #cc3333;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .add-item-btn {
+    width: 100%;
+    padding: 8px;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    background: transparent;
+    color: #666;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .add-item-btn:hover {
+    border-color: #1B3A5C;
+    color: #1B3A5C;
+    background: #f5f7fa;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: #1B3A5C;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    margin-top: 20px;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #142d47; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 10px;
+    background: white;
+    color: #1B3A5C;
+    border: 2px solid #1B3A5C;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: #EBF0F7; }
+
+  /* 사진 업로드 (입력패널) */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .photo-item {
+    position: relative;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    background: #f8f9fa;
+  }
+  .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-item .remove-photo {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(200,0,0,0.8);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  /* ── 오른쪽 미리보기 ── */
+  .preview-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background: #e8eaed;
+  }
+
+  .preview-wrapper {
+    width: 210mm;
+    min-height: 297mm;
+    background: white;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.12);
+    padding: 0;
+    position: relative;
+  }
+
+  /* ============================================ */
+  /* ===== 검수조서 PDF 스타일 ===== */
+  /* ============================================ */
+  .doc-page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 18mm 20mm 20mm 20mm;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: #1a1a1a;
+    position: relative;
+    background: white;
+  }
+  .doc-page.pdf-mode {
+    height: 297mm;
+    min-height: unset;
+    overflow: hidden;
+  }
+
+  /* 제목 */
+  .doc-title {
+    text-align: center;
+    margin-bottom: 10mm;
+  }
+  .doc-title h1 {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 14px;
+    color: #1a1a1a;
+    display: inline-block;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #1a1a1a;
+  }
+
+  /* 상단 정보 테이블 */
+  .info-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 6mm;
+  }
+  .info-tbl th {
+    background: #f5f5f5;
+    font-weight: 600;
+    padding: 8px 12px;
+    border: 1px solid #333;
+    text-align: center;
+    white-space: nowrap;
+    color: #1a1a1a;
+  }
+  .info-tbl td {
+    padding: 8px 12px;
+    border: 1px solid #333;
+    color: #1a1a1a;
+  }
+
+  /* 검수 체크리스트 테이블 */
+  .check-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    margin-bottom: 6mm;
+  }
+  .check-tbl thead th {
+    background: #e8e8e8;
+    font-weight: 700;
+    padding: 7px 8px;
+    text-align: center;
+    border: 1px solid #333;
+    color: #1a1a1a;
+    font-size: 11px;
+  }
+  .check-tbl tbody td {
+    padding: 6px 8px;
+    border: 1px solid #333;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .check-tbl tbody td.left { text-align: left; }
+  .check-tbl .final-row td {
+    font-weight: 700;
+    font-size: 12px;
+    background: #f9f9f9;
+  }
+
+  /* 검수사진 영역 */
+  .photo-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 3mm;
+    padding-left: 2px;
+  }
+  .photo-grid-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    margin-bottom: 6mm;
+  }
+  .photo-cell {
+    border: 1px solid #999;
+    overflow: hidden;
+    background: #fafafa;
+  }
+  .photo-cell img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 하단 서명 영역 */
+  .sign-section {
+    margin-top: 10mm;
+    text-align: center;
+  }
+  .sign-section .sign-text {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8mm;
+    color: #1a1a1a;
+  }
+  .sign-section .sign-date {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10mm;
+    color: #1a1a1a;
+  }
+  .sign-section .sign-line {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .seal-wrap {
+    display: inline-block;
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .seal-wrap .seal-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .seal-wrap .seal-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    font-weight: 900;
+    color: rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    letter-spacing: 1px;
+  }
+
+  /* 반응형 */
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .input-panel { width: 100%; min-width: unset; max-height: 50vh; }
+    .preview-panel { padding: 16px; }
+    .preview-wrapper { transform: scale(0.6); transform-origin: top center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">E</div>
+  주신에코솔루션 · 검수조서 생성기
+</div>
+
+<div class="main-layout">
+  <!-- ===== 왼쪽 입력 패널 ===== -->
+  <div class="input-panel">
+
+    <!-- 기본 정보 -->
+    <div class="section-title">기본 정보</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>업체명</label>
+        <input type="text" id="vendorName" placeholder="납품업체명">
+      </div>
+      <div class="form-group">
+        <label>연락처</label>
+        <input type="text" id="vendorContact" placeholder="업체 연락처">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>물품명</label>
+      <input type="text" id="productName" placeholder="예: 플라스틱 재활용 원료">
+    </div>
+    <div class="form-group">
+      <label>계약금액 (부가세 별도)</label>
+      <input type="number" id="contractAmount" placeholder="계약 총 금액">
+    </div>
+    <div class="form-group">
+      <label>의견</label>
+      <textarea id="opinion" rows="2" placeholder="예: 검수 완료. 이상 없음.">검수 완료. 이상 없음.</textarea>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 검수 체크리스트 -->
+    <div class="section-title">검수 체크리스트</div>
+    <div id="checkList"></div>
+    <button class="add-item-btn" onclick="addCheckItem()">+ 항목 추가</button>
+
+    <div class="spacer"></div>
+
+    <!-- 최종 검수결과 -->
+    <div class="section-title">최종 검수결과</div>
+    <div class="form-group">
+      <label>최종 결과</label>
+      <select id="finalResult" style="width:100%;padding:8px 10px;border:1px solid #d0d0d0;border-radius:6px;font-size:13px;font-family:'Noto Sans KR',sans-serif;">
+        <option value="합격">합격</option>
+        <option value="불합격">불합격</option>
+        <option value="조건부 합격">조건부 합격</option>
+      </select>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 검수 사진 -->
+    <div class="section-title">검수 사진</div>
+    <div class="photo-grid" id="photoGrid"></div>
+    <button class="add-item-btn" onclick="document.getElementById('photoFileInput').click()">+ 사진 추가</button>
+    <input type="file" id="photoFileInput" accept="image/*" multiple style="display:none;" onchange="handlePhotoUpload(event)">
+
+    <div class="spacer"></div>
+
+    <!-- 서명 정보 -->
+    <div class="section-title">검수자 정보</div>
+    <div class="form-group">
+      <label>검수일자</label>
+      <input type="date" id="inspDate">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>소속</label>
+        <input type="text" id="inspCompany" value="주신에코솔루션(주)">
+      </div>
+      <div class="form-group">
+        <label>직위</label>
+        <input type="text" id="inspTitle" value="대표이사">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>성명</label>
+      <input type="text" id="inspName" value="장길남">
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 도장 업로드 -->
+    <div class="section-title">도장 날인</div>
+    <div class="form-group">
+      <label>도장 이미지 업로드</label>
+      <div id="sealUploadArea" style="border:2px dashed #ccc;border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:all 0.2s;" onclick="document.getElementById('sealFileInput').click()">
+        <div id="sealPreviewThumb" style="display:none;margin-bottom:8px;"></div>
+        <div id="sealUploadText" style="color:#888;font-size:12px;">클릭하여 도장 이미지를 선택하세요<br><small style="color:#aaa;">(PNG, JPG 권장 / 투명 배경 PNG 최적)</small></div>
+        <input type="file" id="sealFileInput" accept="image/*" style="display:none;" onchange="handleSealUpload(event)">
+      </div>
+      <button id="sealRemoveBtn" style="display:none;margin-top:6px;padding:4px 10px;background:#f0f0f0;border:1px solid #ccc;border-radius:4px;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:#cc3333;" onclick="removeSeal()">도장 제거</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <!-- 버튼 -->
+    <button class="btn-primary" onclick="generatePDF()">📄 PDF 다운로드</button>
+    <button class="btn-secondary" onclick="resetForm()">초기화</button>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ===== 오른쪽 미리보기 ===== -->
+  <div class="preview-panel" id="previewPanel">
+  </div>
+</div>
+
+<script>
+// ── 상태 ──
+let checkItems = [];
+let checkIdCounter = 0;
+let sealImageData = null;
+let photos = [];
+let photoIdCounter = 0;
+
+// ── 초기화 ──
+window.addEventListener('DOMContentLoaded', () => {
+  const today = new Date();
+  document.getElementById('inspDate').value = today.toISOString().slice(0, 10);
+
+  // 기본 체크리스트 항목
+  addCheckItem('수량 확인', '발주 수량과 납품 수량 일치 여부');
+  addCheckItem('품질 확인', '제품 외관 및 품질 상태 확인');
+  addCheckItem('규격 확인', '계약 규격과 납품 규격 일치 여부');
+  addCheckItem('포장 상태', '포장 파손 및 이상 여부 확인');
+
+  document.querySelectorAll('.input-panel input, .input-panel select, .input-panel textarea').forEach(el => {
+    el.addEventListener('input', renderPreview);
+  });
+
+  renderPreview();
+});
+
+// ── 체크리스트 추가/삭제 ──
+function addCheckItem(itemName, detail) {
+  const id = ++checkIdCounter;
+  checkItems.push({ id, item: itemName || '', detail: detail || '', result: '적합' });
+  renderCheckItems();
+  renderPreview();
+}
+
+function removeCheckItem(id) {
+  checkItems = checkItems.filter(i => i.id !== id);
+  renderCheckItems();
+  renderPreview();
+}
+
+function renderCheckItems() {
+  const container = document.getElementById('checkList');
+  container.innerHTML = checkItems.map((ci, idx) => `
+    <div class="check-item">
+      <span class="row-num">#${idx + 1}</span>
+      <button class="remove-item" onclick="removeCheckItem(${ci.id})" title="삭제">&times;</button>
+      <div class="check-fields">
+        <input placeholder="항목" value="${esc(ci.item)}"
+               oninput="updateCheckItem(${ci.id},'item',this.value)">
+        <select onchange="updateCheckItem(${ci.id},'result',this.value)" style="padding:6px 8px;border:1px solid #d0d0d0;border-radius:4px;font-size:12px;font-family:'Noto Sans KR',sans-serif;">
+          <option value="적합" ${ci.result === '적합' ? 'selected' : ''}>적합</option>
+          <option value="부적합" ${ci.result === '부적합' ? 'selected' : ''}>부적합</option>
+          <option value="해당없음" ${ci.result === '해당없음' ? 'selected' : ''}>해당없음</option>
+        </select>
+        <input class="wide" placeholder="확인사항 (상세 내용)" value="${esc(ci.detail)}"
+               oninput="updateCheckItem(${ci.id},'detail',this.value)">
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateCheckItem(id, field, value) {
+  const ci = checkItems.find(i => i.id === id);
+  if (ci) {
+    ci[field] = value;
+    renderPreview();
+  }
+}
+
+function esc(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString('ko-KR');
+}
+
+// ── 도장 업로드 ──
+function handleSealUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    sealImageData = e.target.result;
+    document.getElementById('sealPreviewThumb').innerHTML = `<img src="${sealImageData}" style="max-width:60px;max-height:60px;object-fit:contain;">`;
+    document.getElementById('sealPreviewThumb').style.display = 'block';
+    document.getElementById('sealUploadText').innerHTML = '도장이 업로드되었습니다.<br><small style="color:#aaa;">클릭하여 변경</small>';
+    document.getElementById('sealUploadArea').style.borderColor = '#1B3A5C';
+    document.getElementById('sealRemoveBtn').style.display = 'inline-block';
+    renderPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeSeal() {
+  sealImageData = null;
+  document.getElementById('sealFileInput').value = '';
+  document.getElementById('sealPreviewThumb').style.display = 'none';
+  document.getElementById('sealUploadText').innerHTML = '클릭하여 도장 이미지를 선택하세요<br><small style="color:#aaa;">(PNG, JPG 권장 / 투명 배경 PNG 최적)</small>';
+  document.getElementById('sealUploadArea').style.borderColor = '#ccc';
+  document.getElementById('sealRemoveBtn').style.display = 'none';
+  renderPreview();
+}
+
+// ── 사진 업로드 ──
+function handlePhotoUpload(event) {
+  const files = event.target.files;
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const reader = new FileReader();
+    const pid = ++photoIdCounter;
+    reader.onload = function(e) {
+      photos.push({ id: pid, dataUrl: e.target.result, name: file.name });
+      renderPhotos();
+      renderPreview();
+    };
+    reader.readAsDataURL(file);
+  }
+  event.target.value = '';
+}
+
+function removePhoto(id) {
+  photos = photos.filter(p => p.id !== id);
+  renderPhotos();
+  renderPreview();
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = photos.map(p => `
+    <div class="photo-item">
+      <img src="${p.dataUrl}" alt="${esc(p.name)}">
+      <button class="remove-photo" onclick="removePhoto(${p.id})" title="삭제">&times;</button>
+    </div>
+  `).join('');
+}
+
+// ── 날짜 포맷 ──
+function formatDateKR(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
+// ── 미리보기 렌더링 ──
+function renderPreview() {
+  const v = getFormValues();
+  const panel = document.getElementById('previewPanel');
+
+  const sealHtml = sealImageData
+    ? `<span class="seal-wrap"><img src="${sealImageData}" class="seal-img" style="opacity:0.75;" alt="직인"><span class="seal-overlay">(인)</span></span>`
+    : `<span class="seal-wrap"><span class="seal-overlay">(인)</span></span>`;
+
+  // 체크리스트 행 생성
+  const checkRows = checkItems.map((ci, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td class="left">${esc(ci.item) || '-'}</td>
+      <td class="left">${esc(ci.detail) || '-'}</td>
+      <td>${esc(ci.result)}</td>
+    </tr>
+  `).join('');
+
+  // 사진을 2열씩 나눔 — 1페이지 본문 아래 최대 4장, 나머지는 추가 페이지
+  const photosPage1 = photos.slice(0, 4);
+  const photosRest = photos.slice(4);
+
+  // 사진 HTML 생성 함수
+  function photoGridHtml(photoArr) {
+    return photoArr.map(ph => `
+      <div class="photo-cell">
+        <img src="${ph.dataUrl}" alt="검수사진">
+      </div>
+    `).join('');
+  }
+
+  // ── 1페이지: 본문 ──
+  let page1 = `
+    <div class="preview-wrapper">
+      <div class="doc-page" id="page0">
+        <div class="doc-title">
+          <h1>검 수 조 서</h1>
+        </div>
+
+        <!-- 상단 정보 테이블 -->
+        <table class="info-tbl">
+          <tr>
+            <th style="width:120px;">업체명</th>
+            <td>${esc(v.vendorName) || '-'}</td>
+            <th style="width:80px;">연락처</th>
+            <td>${esc(v.vendorContact) || '-'}</td>
+          </tr>
+          <tr>
+            <th>물품명</th>
+            <td colspan="3">${esc(v.productName) || '-'}</td>
+          </tr>
+          <tr>
+            <th>계약금액<br><small style="font-weight:400;color:#666;">(부가세 별도)</small></th>
+            <td colspan="3">${v.contractAmount ? '₩ ' + fmt(v.contractAmount) : '-'}</td>
+          </tr>
+          <tr>
+            <th>의견</th>
+            <td colspan="3">${esc(v.opinion) || '-'}</td>
+          </tr>
+        </table>
+
+        <!-- 검수 체크리스트 -->
+        <table class="check-tbl">
+          <thead>
+            <tr>
+              <th style="width:40px;">구분</th>
+              <th style="width:100px;">항목</th>
+              <th>확인사항</th>
+              <th style="width:70px;">검수결과</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${checkRows}
+            <tr class="final-row">
+              <td colspan="3" style="text-align:center;">최종 검수결과</td>
+              <td>${esc(v.finalResult)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 검수 사진 (1페이지에 최대 4장) -->
+        ${photosPage1.length > 0 ? `
+          <div class="photo-section-title">[ 검수 사진 ]</div>
+          <div class="photo-grid-preview">
+            ${photoGridHtml(photosPage1)}
+          </div>
+        ` : ''}
+
+        <!-- 서명 -->
+        <div class="sign-section">
+          <div class="sign-text">상기와 같이 검수함.</div>
+          <div class="sign-date">${formatDateKR(v.inspDate)}</div>
+          <div class="sign-line">
+            검수자 : ${esc(v.inspCompany)}&nbsp;&nbsp;${esc(v.inspTitle)}&nbsp;&nbsp;${esc(v.inspName)}&nbsp;${sealHtml}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // ── 추가 페이지: 나머지 사진 (페이지당 6장) ──
+  let extraPages = '';
+  if (photosRest.length > 0) {
+    const perPage = 6;
+    const totalExtra = Math.ceil(photosRest.length / perPage);
+    for (let p = 0; p < totalExtra; p++) {
+      const pagePhotos = photosRest.slice(p * perPage, (p + 1) * perPage);
+      extraPages += `
+        <div class="preview-wrapper">
+          <div class="doc-page" id="page${p + 1}">
+            <div class="doc-title">
+              <h1>검 수 사 진</h1>
+            </div>
+            <div class="photo-grid-preview">
+              ${photoGridHtml(pagePhotos)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  panel.innerHTML = page1 + extraPages;
+}
+
+function getFormValues() {
+  return {
+    vendorName: document.getElementById('vendorName').value,
+    vendorContact: document.getElementById('vendorContact').value,
+    productName: document.getElementById('productName').value,
+    contractAmount: document.getElementById('contractAmount').value,
+    opinion: document.getElementById('opinion').value,
+    finalResult: document.getElementById('finalResult').value,
+    inspDate: document.getElementById('inspDate').value,
+    inspCompany: document.getElementById('inspCompany').value,
+    inspTitle: document.getElementById('inspTitle').value,
+    inspName: document.getElementById('inspName').value,
+  };
+}
+
+// ── PDF 생성 ──
+async function generatePDF() {
+  const btn = document.querySelector('.btn-primary');
+  btn.textContent = 'PDF 생성 중...';
+  btn.disabled = true;
+
+  const v = getFormValues();
+  const fileName = `검수조서_${v.productName || '미정'}_${v.inspDate}.pdf`;
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const pageW = 210;
+  const pageH = 297;
+
+  const pages = document.querySelectorAll('.doc-page');
+
+  for (let i = 0; i < pages.length; i++) {
+    const el = pages[i];
+    el.classList.add('pdf-mode');
+
+    try {
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        useCORS: true,
+        letterRendering: true,
+        width: el.scrollWidth,
+        height: el.scrollHeight
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+    } catch(e) {
+      console.error('PDF 페이지 생성 오류:', e);
+    }
+
+    el.classList.remove('pdf-mode');
+  }
+
+  pdf.save(fileName);
+  btn.textContent = '📄 PDF 다운로드';
+  btn.disabled = false;
+}
+
+// ── 초기화 ──
+function resetForm() {
+  if (!confirm('입력 내용을 모두 초기화하시겠습니까?')) return;
+
+  document.getElementById('vendorName').value = '';
+  document.getElementById('vendorContact').value = '';
+  document.getElementById('productName').value = '';
+  document.getElementById('contractAmount').value = '';
+  document.getElementById('opinion').value = '검수 완료. 이상 없음.';
+  document.getElementById('finalResult').value = '합격';
+
+  checkItems = [];
+  checkIdCounter = 0;
+  addCheckItem('수량 확인', '발주 수량과 납품 수량 일치 여부');
+  addCheckItem('품질 확인', '제품 외관 및 품질 상태 확인');
+  addCheckItem('규격 확인', '계약 규격과 납품 규격 일치 여부');
+  addCheckItem('포장 상태', '포장 파손 및 이상 여부 확인');
+
+  photos = [];
+  photoIdCounter = 0;
+  renderPhotos();
+
+  removeSeal();
+
+  const today = new Date();
+  document.getElementById('inspDate').value = today.toISOString().slice(0, 10);
+
+  renderPreview();
+}
+</script>
+
+</body>
+</html>
