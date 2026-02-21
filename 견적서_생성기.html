@@ -495,12 +495,63 @@
     height: 28px;
   }
 
+  /* 모바일 토글 바 */
+  .mobile-toggle {
+    display: none;
+    background: #f0f2f5;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .mobile-toggle-inner {
+    display: flex;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .mobile-toggle-btn {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid #d0d0d0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .mobile-toggle-btn.active {
+    background: #1B3A5C;
+    color: #fff;
+    border-color: #1B3A5C;
+  }
+
   /* 반응형 */
   @media (max-width: 900px) {
     .main-layout { flex-direction: column; }
     .input-panel { width: 100%; min-width: unset; max-height: 50vh; }
     .preview-panel { padding: 16px; }
     .preview-wrapper { transform: scale(0.6); transform-origin: top center; }
+  }
+  @media (max-width: 768px) {
+    .mobile-toggle { display: block; }
+    .top-bar { padding: 10px 16px; font-size: 13px; }
+    .main-layout { flex-direction: column; height: calc(100vh - 92px); }
+    .input-panel {
+      width: 100%; min-width: unset; max-height: none;
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: block;
+    }
+    .input-panel.hidden { display: none; }
+    .preview-panel {
+      flex: 1; padding: 12px; overflow: auto;
+      display: none;
+    }
+    .preview-panel.visible { display: block; }
+    .preview-wrapper {
+      transform: none; width: 100%; min-width: 210mm;
+      transform-origin: top left;
+      transform: scale(0.48);
+    }
   }
 </style>
 </head>
@@ -511,9 +562,16 @@
   주신에코솔루션 · 견적서 생성기
 </div>
 
+<div class="mobile-toggle">
+  <div class="mobile-toggle-inner">
+    <button class="mobile-toggle-btn active" onclick="mobileShow('input')">입력</button>
+    <button class="mobile-toggle-btn" onclick="mobileShow('preview')">미리보기</button>
+  </div>
+</div>
+
 <div class="main-layout">
   <!-- ===== 왼쪽 입력 패널 ===== -->
-  <div class="input-panel">
+  <div class="input-panel" id="inputPanel">
 
     <!-- 견적서 유형 -->
     <div class="section-title">견적서 유형</div>
@@ -654,7 +712,7 @@
   </div>
 
   <!-- ===== 오른쪽 미리보기 ===== -->
-  <div class="preview-panel">
+  <div class="preview-panel" id="previewPanel">
     <div class="preview-wrapper">
       <div id="quotePreview" class="quote-page">
         <!-- 미리보기가 여기 렌더링됩니다 -->
@@ -1021,6 +1079,24 @@ function resetForm() {
   document.getElementById('quoteNo').value = `Q-${ymd}-001`;
 
   renderPreview();
+}
+
+function mobileShow(panel) {
+  var ip = document.getElementById('inputPanel');
+  var pp = document.getElementById('previewPanel');
+  var btns = document.querySelectorAll('.mobile-toggle-btn');
+  if (panel === 'input') {
+    ip.classList.remove('hidden');
+    pp.classList.remove('visible');
+    btns[0].classList.add('active');
+    btns[1].classList.remove('active');
+  } else {
+    ip.classList.add('hidden');
+    pp.classList.add('visible');
+    btns[1].classList.add('active');
+    btns[0].classList.remove('active');
+    if (typeof renderPreview === 'function') renderPreview();
+  }
 }
 </script>
 

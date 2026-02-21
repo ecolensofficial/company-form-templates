@@ -425,6 +425,56 @@
             flex: 1;
         }
 
+        /* 모바일 토글 바 */
+        .mobile-toggle {
+            display: none;
+            background: #f0f2f5;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .mobile-toggle-inner {
+            display: flex;
+            padding: 8px 12px;
+            gap: 8px;
+        }
+        .mobile-toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #d0d0d0;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mobile-toggle-btn.active {
+            background: #1a3a52;
+            color: #fff;
+            border-color: #1a3a52;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .mobile-toggle { display: block; }
+            body { overflow: auto; }
+            .container { flex-direction: column; }
+            .form-panel {
+                width: 100%; border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+            .form-panel.hidden { display: none; }
+            .preview-panel {
+                display: none; padding: 12px;
+            }
+            .preview-panel.visible { display: block; }
+            .invoice-document {
+                max-width: 100%; min-width: 210mm; padding: 30px;
+                transform-origin: top left;
+                transform: scale(0.48);
+            }
+        }
+
         @media print {
             body {
                 background: white;
@@ -487,9 +537,16 @@
     </style>
 </head>
 <body>
+    <div class="mobile-toggle">
+        <div class="mobile-toggle-inner">
+            <button class="mobile-toggle-btn active" onclick="mobileShow('input')">Input</button>
+            <button class="mobile-toggle-btn" onclick="mobileShow('preview')">Preview</button>
+        </div>
+    </div>
+
     <div class="container">
         <!-- FORM PANEL -->
-        <div class="form-panel">
+        <div class="form-panel" id="inputPanel">
             <div class="form-header">
                 <h1>Commercial Invoice</h1>
                 <p>Export Document Generator</p>
@@ -606,7 +663,7 @@
         </div>
 
         <!-- PREVIEW PANEL -->
-        <div class="preview-panel">
+        <div class="preview-panel" id="previewPanel">
             <div class="invoice-document" id="invoiceDocument">
                 <div class="invoice-title">COMMERCIAL INVOICE</div>
 
@@ -850,6 +907,24 @@
 
         // Initialize on load
         window.addEventListener('load', initializeForm);
+
+        function mobileShow(panel) {
+            var ip = document.getElementById('inputPanel');
+            var pp = document.getElementById('previewPanel');
+            var btns = document.querySelectorAll('.mobile-toggle-btn');
+            if (panel === 'input') {
+                ip.classList.remove('hidden');
+                pp.classList.remove('visible');
+                btns[0].classList.add('active');
+                btns[1].classList.remove('active');
+            } else {
+                ip.classList.add('hidden');
+                pp.classList.add('visible');
+                btns[1].classList.add('active');
+                btns[0].classList.remove('active');
+                if (typeof updatePreview === 'function') updatePreview();
+            }
+        }
     </script>
 </body>
 </html>

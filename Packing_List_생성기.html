@@ -342,6 +342,55 @@
             opacity: 0.8;
         }
 
+        /* 모바일 토글 바 */
+        .mobile-toggle {
+            display: none;
+            background: #f0f2f5;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .mobile-toggle-inner {
+            display: flex;
+            padding: 8px 12px;
+            gap: 8px;
+        }
+        .mobile-toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #d0d0d0;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mobile-toggle-btn.active {
+            background: #1a3a52;
+            color: #fff;
+            border-color: #1a3a52;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .mobile-toggle { display: block; }
+            body { flex-direction: column; height: auto; min-height: 100vh; }
+            .sidebar {
+                width: 100%; height: auto; overflow-y: visible;
+                border-right: none; border-bottom: 1px solid #ddd;
+            }
+            .sidebar.hidden { display: none; }
+            .main-content {
+                display: none; padding: 12px;
+            }
+            .main-content.visible { display: block; }
+            .document {
+                width: 100%; min-width: 210mm; height: auto; min-height: 297mm;
+                transform-origin: top left;
+                transform: scale(0.48);
+            }
+        }
+
         /* PRINT STYLES */
         @media print {
             body {
@@ -395,8 +444,15 @@
     </style>
 </head>
 <body>
+    <div class="mobile-toggle">
+        <div class="mobile-toggle-inner">
+            <button class="mobile-toggle-btn active" onclick="mobileShow('input')">Input</button>
+            <button class="mobile-toggle-btn" onclick="mobileShow('preview')">Preview</button>
+        </div>
+    </div>
+
     <!-- SIDEBAR FORM -->
-    <div class="sidebar">
+    <div class="sidebar" id="inputPanel">
         <div class="sidebar-header">PACKING LIST GENERATOR</div>
 
         <!-- DOCUMENT INFO -->
@@ -488,7 +544,7 @@
     </div>
 
     <!-- MAIN CONTENT -->
-    <div class="main-content">
+    <div class="main-content" id="previewPanel">
         <div class="document">
             <!-- TITLE -->
             <div class="doc-title">PACKING LIST</div>
@@ -791,6 +847,24 @@
 
         // Initial document update
         updateDocument();
+
+        function mobileShow(panel) {
+            var ip = document.getElementById('inputPanel');
+            var pp = document.getElementById('previewPanel');
+            var btns = document.querySelectorAll('.mobile-toggle-btn');
+            if (panel === 'input') {
+                ip.classList.remove('hidden');
+                pp.classList.remove('visible');
+                btns[0].classList.add('active');
+                btns[1].classList.remove('active');
+            } else {
+                ip.classList.add('hidden');
+                pp.classList.add('visible');
+                btns[1].classList.add('active');
+                btns[0].classList.remove('active');
+                if (typeof updateDocument === 'function') updateDocument();
+            }
+        }
     </script>
 </body>
 </html>

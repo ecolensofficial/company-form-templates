@@ -283,10 +283,29 @@
 
         /* ── Responsive ── */
         @media (max-width: 768px) {
+            .header {
+                padding: 0 16px;
+                height: 52px;
+            }
+
+            .header-logo {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+
+            .header-title {
+                font-size: 15px;
+            }
+
+            .header-subtitle {
+                display: none;
+            }
+
             .sidebar {
                 position: fixed;
                 left: -280px;
-                top: 64px;
+                top: 52px;
                 bottom: 0;
                 z-index: 99;
                 transition: left 0.3s ease;
@@ -300,7 +319,7 @@
                 display: none;
                 position: fixed;
                 inset: 0;
-                top: 64px;
+                top: 52px;
                 background: rgba(0,0,0,0.4);
                 z-index: 98;
             }
@@ -313,8 +332,45 @@
                 display: flex !important;
             }
 
+            .welcome-screen {
+                padding: 24px 16px;
+                justify-content: flex-start;
+                padding-top: 40px;
+            }
+
+            .welcome-icon {
+                width: 72px;
+                height: 72px;
+                font-size: 36px;
+                margin-bottom: 20px;
+                border-radius: 18px;
+            }
+
+            .welcome-title {
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+
+            .welcome-desc {
+                font-size: 13px;
+                margin-bottom: 24px;
+            }
+
             .welcome-cards {
                 grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .welcome-card {
+                padding: 14px 10px;
+            }
+
+            .welcome-card-icon {
+                font-size: 24px;
+            }
+
+            .welcome-card-name {
+                font-size: 12px;
             }
         }
 
